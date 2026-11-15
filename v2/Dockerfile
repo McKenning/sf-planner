@@ -1,4 +1,6 @@
 FROM python:3.12-slim
+# OS security fixes even when the base image lags (wiki 238; image_patch rebuilds without cache)
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
