@@ -4,7 +4,7 @@ You are the **build session** for SF Planner 2.0. The approved plan is `v2/docs/
 
 ## Ground rules
 
-- **2.0 lives in `v2/` and is live at https://sfplanner.kenningfamily.org (docker02 host nginx, Let's Encrypt cert, proxying to the container on 127.0.0.1:8042 only) since 2026-11-02; cutover from 1.x was 2026-11-01.** 1.x is retired: its code is in `legacy/` (tag `v1-final`), its data stays in the repo-root `data/` (gitignored). Do not modify `legacy/` or `data/`; bringing 1.x back is documented in `v2/docs/OPERATIONS.md`.
+- **2.0 lives in `v2/` and is live at https://sfplanner.kenningfamily.org (docker04 host nginx, Let's Encrypt cert, proxying to the container on 127.0.0.1:8042 only) since 2026-11-02; cutover from 1.x was 2026-11-01.** 1.x is retired: its code is in `legacy/` (tag `v1-final`), its data stays in the repo-root `data/` (gitignored). Do not modify `legacy/` or `data/`; bringing 1.x back is documented in `v2/docs/OPERATIONS.md`.
 - **Stack:** Python 3.12, FastAPI, Jinja2, SQLite, vanilla JS (ES modules, no frontend build step, no frameworks).
 - **Approved dependencies only:** the existing runtime deps (fastapi, uvicorn, jinja2, python-multipart, openpyxl), pytest (dev only, never in the image), and `@etothepii/satisfactory-file-parser` vendored as a single browser bundle in `v2/static/vendor/` (built once with Node + esbuild on sfdev1; commit the bundle, its version and its MIT licence; Node/esbuild are dev tools, not runtime). **Ask Michael before adding anything else.**
 - **Game data must be accurate to Satisfactory 1.1** (build 25782416). Source of truth: `~/sf-inputs/docs/en-US.json` (UTF-16). Never hand-type recipe numbers; generate them. If unsure of a game mechanic, look it up — don't guess.
@@ -30,24 +30,24 @@ Michael wants this build fully automated. The overseer (a separate Claude sessio
 ## Dev loop on sfdev1
 
 - Venv: `~/sf-planner/v2/.venv` (gitignored). Dev server: `uvicorn` on sfdev1 port 8043, data in `v2/data/` (gitignored), seeded from a copy of 1.x's DB.
-- Copy of 1.x DB for the importer: a snapshot is at `~/sf-inputs/planner-1x.db`. For a fresh consistent copy: `ssh docker02-deploy seed1x > ~/sf-inputs/planner-1x.db` (read-only sqlite backup of the live 1.x DB).
+- Copy of 1.x DB for the importer: a snapshot is at `~/sf-inputs/planner-1x.db`. For a fresh consistent copy: `ssh sf-deploy seed1x > ~/sf-inputs/planner-1x.db` (read-only sqlite backup of the live 1.x DB).
 - Browser checks: Playwright (Python) against the dev server for every UI change.
 - Test inputs: `~/sf-inputs/saves/MK1-2i.sav` (current world, 4.2 MB), `~/sf-inputs/saves/M1-8m.sav` (34 MB stress test). Never commit saves.
 
-## Deploying to docker02 (do it as soon as checks pass)
+## Deploying to docker04 (do it as soon as checks pass)
 
-docker02 runs 2.0 as container `sf-planner-v2` on host port **8042** (since the cutover) from `/opt/sf-planner/v2/docker-compose.yml` (you create that file in Phase 1; container name must be `sf-planner-v2`, data volume `./data`).
+docker04 runs 2.0 as container `sf-planner-v2` on host port **8042** (since the cutover) from `/opt/sf-planner/v2/docker-compose.yml` (you create that file in Phase 1; container name must be `sf-planner-v2`, data volume `./data`).
 
 You have one SSH entry point, a forced command — nothing else is possible:
 
 ```
-ssh docker02-deploy status    # container status + /health (probes 127.0.0.1:8042 on docker02)
-ssh docker02-deploy backup    # dated copy of v2/data/planner2.db (run before any deploy that adds a migration)
-ssh docker02-deploy pull      # git pull --ff-only on docker02
-ssh docker02-deploy up        # docker compose up -d --build in v2/
-ssh docker02-deploy restart   # docker compose restart in v2/
-ssh docker02-deploy logs      # last 200 log lines of sf-planner-v2
-ssh docker02-deploy seed1x    # stdout: consistent read-only copy of 1.x's planner.db
+ssh sf-deploy status    # container status + /health (probes 127.0.0.1:8042 on docker04)
+ssh sf-deploy backup    # dated copy of v2/data/planner2.db (run before any deploy that adds a migration)
+ssh sf-deploy pull      # git pull --ff-only on docker04
+ssh sf-deploy up        # docker compose up -d --build in v2/
+ssh sf-deploy restart   # docker compose restart in v2/
+ssh sf-deploy logs      # last 200 log lines of sf-planner-v2
+ssh sf-deploy seed1x    # stdout: consistent read-only copy of 1.x's planner.db
 ```
 
 Order: push → `backup` (if migration) → `pull` → `up` (deps/Dockerfile changed or first time) or `restart` → `status`. After a deploy, `/health` and every 2.0 page must return 200 from `https://sfplanner.kenningfamily.org`. If a deploy breaks, revert the commit, push, pull, restart — then report.
