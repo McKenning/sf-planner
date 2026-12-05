@@ -21,6 +21,7 @@
     <button id="open-search" type="button" aria-label="Search items, recipes and factories">Search <span class="kbd">Ctrl K</span></button>
     <button id="theme" type="button" aria-label="Change colour theme">Theme: system</button>
   </div>
+  <div class="build" title="{{ ('commit ' ~ app_ref) if app_ref else 'commit unknown (no git information at build time)' }}">Build {{ app_version }}</div>
 </nav>
 <div id="palette" hidden role="dialog" aria-modal="true" aria-label="Search">
   <div class="box"><input id="q" type="search" placeholder="Search items, recipes, factories…" autocomplete="off" aria-label="Search"><ul id="results"></ul></div>

@@ -10,6 +10,9 @@ def thousands(v, digits: int = 0) -> str:
 
 
 def install(templates):
+    from app import version
+    templates.env.globals["app_version"] = version.VERSION
+    templates.env.globals["app_ref"] = version.REF
     templates.env.filters["n0"] = thousands
     templates.env.filters["n1"] = lambda v: thousands(v, 1)
     templates.env.filters["n2"] = lambda v: thousands(v, 2)

@@ -1,6 +1,11 @@
 services:
   sf-planner-v2:
-    build: .
+    build:
+      context: .
+      # build identity, exported by the deploy on the host (see README "Versioning"); unset -> "dev"
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+        APP_REF: ${APP_REF:-}
     container_name: sf-planner-v2
     restart: always
     ports:
@@ -19,6 +24,9 @@ services:
     environment:
       - TZ=America/Denver
       - SFP_1X_DB=/app/1x-data/planner.db
+      # also set at run time: app/ is mounted, so a deploy that only recreates the container still reports the right build
+      - APP_VERSION=${APP_VERSION:-dev}
+      - APP_REF=${APP_REF:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()"]
       interval: 30s
