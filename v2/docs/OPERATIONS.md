@@ -33,7 +33,7 @@ ssh sf-deploy logs
 ```
 
 Order: push → `backup` → `pull` → `up` or `restart` → `status` → check `/health` and every page on
-https://sfplanner.kenningfamily.org (nothing should answer on :8043 any more). `ssh sf-deploy status` probes the container on docker04 (127.0.0.1:8042); from elsewhere use https://sfplanner.kenningfamily.org/health. `/health` reports `version`, `tag` and `state` (from `v2/app/version.py`).
+https://sfplanner.kenningfamily.org (nothing should answer on :8043 any more). `ssh sf-deploy status` probes the container on docker04 (127.0.0.1:8042); from elsewhere use https://sfplanner.kenningfamily.org/health. `/health` reports `version` (the CalVer, see README "Versioning"), `ref` (the full commit), `tag` and `state` (from `v2/app/version.py`). The deploy must export `APP_VERSION`/`APP_REF` before `docker compose`, or the build shows `dev`.
 If a deploy breaks: `git revert` the commit, push, `pull`, `restart`, then report. History is the rollback;
 never force-push `main`.
 
