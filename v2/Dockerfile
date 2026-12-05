@@ -10,6 +10,9 @@ COPY static/ /app/static/
 COPY templates/ /app/templates/
 COPY migrations/ /app/migrations/
 COPY tools/ /app/tools/
-RUN mkdir -p /app/data
+# run as a fixed unprivileged user; the host's data volume must be writable by this uid/gid
+RUN groupadd --system --gid 10001 sfp && useradd --system --uid 10001 --gid sfp --no-create-home sfp \
+    && mkdir -p /app/data && chown sfp:sfp /app/data
+USER 10001:10001
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
