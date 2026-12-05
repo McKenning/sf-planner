@@ -23,6 +23,13 @@ def _num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
+# clock is a fraction (1.0 = 100 %): 1-250 %, as validate.clock. boost is the production multiplier the save
+# stores (1 + sloops / slots), so 1.0-2.0. The game keeps both as 32-bit floats (0.01 arrives as 0.0099999998),
+# hence the small tolerance.
+_RANGES = (("clock", 0.01, 2.5), ("boost", 1.0, 2.0))
+_EPS = 1e-6
+
+
 def _valid(payload):
     if not isinstance(payload, dict) or payload.get("format") != 1 or "buildings" not in payload \
             or "links" not in payload:
@@ -34,6 +41,9 @@ def _valid(payload):
         if not (isinstance(b, dict) and isinstance(b.get("id"), str) and isinstance(b.get("cls"), str)
                 and isinstance(b.get("kind"), str) and all(_num(b.get(c)) for c in ("x", "y", "z"))):
             raise HTTPException(400, "Each building needs id, cls, kind (text) and x, y, z (numbers)")
+        for key, lo, hi in _RANGES:
+            if key in b and not (_num(b[key]) and lo - _EPS <= b[key] <= hi + _EPS):
+                raise HTTPException(400, f"Building {b['id']}: {key} must be a number between {lo:g} and {hi:g}")
     n = len(B)
     for l in L:
         if not (isinstance(l, (list, tuple)) and len(l) == 3 and all(isinstance(i, int) and 0 <= i < n for i in l[:2])
