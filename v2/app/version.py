@@ -10,7 +10,7 @@ VERSION = os.environ.get("APP_VERSION", "").strip() or "dev"
 REF = os.environ.get("APP_REF", "").strip()
 
 TAG = "v2-p5"                      # last tagged phase of the 2.0 build plan
-STATE = "all phases complete; 2.0 serves https://sfplanner.kenningfamily.org (docker04 nginx -> 127.0.0.1:8042); 1.x retired to legacy/ (tag v1-final)"
+STATE = "all phases complete; 2.0 serves https://sfplanner.kenningfamily.org (docker04 nginx -> 127.0.0.1:8042); 1.x retired (tag v1-final)"
 
 
 def short_ref() -> str:

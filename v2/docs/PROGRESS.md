@@ -189,3 +189,10 @@ BLOCKED (RESOLVED by overseer: docker02 had an assume-unchanged local edit to th
 
 - Michael: needs a proper A record, an SSL cert and no raw TCP port. Done the same way as Parts Hunter (wiki 194): AD A record `sfplanner.kenningfamily.org -> 192.168.23.86`; docker02 host nginx with a Let's Encrypt cert (certbot dns-cloudflare); container bound to `127.0.0.1:8042` only. Docs updated to the new URL; see OPERATIONS.md "Access, DNS and TLS".
 
+
+## 2026-12-06 — LG-01: `legacy/` removed (worker, branch `lg-01-remove-legacy`)
+
+- Michael's decision: remove the retired 1.x code. `legacy/` deleted; 1.x lives only at the annotated tag `v1-final` (`99716bd`, verified on origin first). Historical mentions of `legacy/` above are left as written.
+- Retired with it: `v2/tools/parity_1x.py` and `v2/tests/test_parity.py` (they imported 1.x's solver from `legacy/backend`; their job ended at the cutover). The parity reports `v2/docs/PARITY-1x-*.md` stay as a record. `v2/tools/test312.sh` no longer copies `legacy/backend`.
+- `/health` STATE now reads "… 1.x retired (tag v1-final)". OPERATIONS.md "1.x and getting it back" rewritten for the tag (worktree or clone, 127.0.0.1:8042 only, rebuild — no 1.x image any more).
+- Details and test results: `docs/work-orders/LG-01.REPORT.md`.
