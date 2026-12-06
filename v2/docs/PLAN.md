@@ -1,6 +1,6 @@
 # SF Planner 2.0 — Plan
 
-**Status (2026-11-01): Phases 1–5 complete; cutover done, 2.0 on :8042, 1.x in `legacy/` and tag `v1-final`.** Approved by Michael Kenning, 2026-11-01. Source: the "SF Planner 2.0 — Plan" doc in the claude.ai Project "Satisfactory Planner". This file is the copy the build session works from; if they ever disagree, ask.
+**Status (2026-11-01): Phases 1–5 complete; cutover done, 2.0 on :8042, 1.x in `legacy/` and tag `v1-final`.** (2026-12-06: `legacy/` removed; 1.x lives at tag `v1-final` only.) Approved by Michael Kenning, 2026-11-01. Source: the "SF Planner 2.0 — Plan" doc in the claude.ai Project "Satisfactory Planner". This file is the copy the build session works from; if they ever disagree, ask.
 
 Build 2.0 fresh beside 1.x, using 1.x only as reference, in five phases on sfdev1. Each phase ships to docker02 as soon as its checks pass, with tagged commits so any step can be reverted.
 
@@ -29,7 +29,7 @@ Build 2.0 fresh beside 1.x, using 1.x only as reference, in five phases on sfdev
 - **Separate data:** `v2/data/planner2.db`. Never writes to 1.x's `planner.db`; the 1.x importer reads a copy.
 - **Migrations:** numbered SQL files applied at startup, recorded in `schema_version`. Dated DB backup before any migration runs.
 - **Dependencies:** pytest (dev only) and the vendored save parser. Anything else: ask first.
-- **Cutover (Phase 5):** tag `v1-final`, point :8042 at 2.0, stop and remove the 1.x container, move 1.x code under `legacy/`. 1.x restorable from the tag.
+- **Cutover (Phase 5):** tag `v1-final`, point :8042 at 2.0, stop and remove the 1.x container, move 1.x code under `legacy/`. 1.x restorable from the tag. (`legacy/` removed 2026-12-06, LG-01.)
 
 ## Game data and math
 

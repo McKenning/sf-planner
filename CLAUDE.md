@@ -4,7 +4,8 @@ You are the **build session** for SF Planner 2.0. The approved plan is `v2/docs/
 
 ## Ground rules
 
-- **2.0 lives in `v2/` and is live at https://sfplanner.kenningfamily.org (docker04 host nginx, Let's Encrypt cert, proxying to the container on 127.0.0.1:8042 only) since 2026-11-02; cutover from 1.x was 2026-11-01.** 1.x is retired: its code is in `legacy/` (tag `v1-final`), its data stays in the repo-root `data/` (gitignored). Do not modify `legacy/` or `data/`; bringing 1.x back is documented in `v2/docs/OPERATIONS.md`.
+- **2.0 lives in `v2/` and is live at https://sfplanner.kenningfamily.org (docker04 host nginx, Let's Encrypt cert, proxying to the container on 127.0.0.1:8042 only) since 2026-11-02; cutover from 1.x was 2026-11-01.** 1.x is retired: its code lives at tag `v1-final`, its data stays in the repo-root `data/` (gitignored). Do not modify `data/`; bringing 1.x back is documented in `v2/docs/OPERATIONS.md`.
+- `legacy/` (the 1.x code) was removed on 2026-12-06 (owner's decision, LG-01); 1.x lives at tag `v1-final`.
 - **Stack:** Python 3.12, FastAPI, Jinja2, SQLite, vanilla JS (ES modules, no frontend build step, no frameworks).
 - **Approved dependencies only:** the existing runtime deps (fastapi, uvicorn, jinja2, python-multipart, openpyxl), pytest (dev only, never in the image), and `@etothepii/satisfactory-file-parser` vendored as a single browser bundle in `v2/static/vendor/` (built once with Node + esbuild on sfdev1; commit the bundle, its version and its MIT licence; Node/esbuild are dev tools, not runtime). **Ask Michael before adding anything else.**
 - **Game data must be accurate to Satisfactory 1.1** (build 25782416). Source of truth: `~/sf-inputs/docs/en-US.json` (UTF-16). Never hand-type recipe numbers; generate them. If unsure of a game mechanic, look it up — don't guess.

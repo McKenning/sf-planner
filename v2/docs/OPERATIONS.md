@@ -51,18 +51,28 @@ never force-push `main`.
 
 ## 1.x and getting it back
 
-Cutover done (2026-11-01): 2.0 serves :8042. 1.x was stopped and its container removed (image kept); its code
-is under `legacy/` and annotated tag `v1-final` (commit `99716bd`, the last 1.x commit) marks the exact
-version that was live. 1.x's database is the untouched `data/planner.db` at the repo root (plus the overseer's
-copy `data/planner-v1-final-20261101.db`); 2.0 mounts that directory read-only for its first-start import.
+Cutover done (2026-11-01): 2.0 serves :8042. 1.x was stopped and its container removed. Its code was kept
+under `legacy/` until 2026-12-06, when that directory was removed from the repository (LG-01); 1.x now lives
+only at the annotated tag `v1-final` (commit `99716bd`, the last 1.x commit, the exact version that was live).
+The 1.x rollback image no longer exists: 1.x must be rebuilt from the tag. 1.x's database is the untouched
+`data/planner.db` at the repo root (plus the overseer's copy `data/planner-v1-final-20261101.db`); 2.0 mounts
+that directory read-only for its first-start import.
 
 To bring 1.x back (needs a docker04 shell — ask the overseer; nothing here is automatic):
-1. Stop 2.0: `cd /opt/sf-planner/v2 && docker compose stop` (frees :8042).
-2. Start 1.x from `legacy/`: `cd /opt/sf-planner/legacy && docker compose up -d --build`
-   (container `ficsit-planner`, port 8042, data from `../data`). Or from the tag:
-   `git checkout v1-final` and use the original root layout.
-3. Check `https://sfplanner.kenningfamily.org/health`. 1.x data is whatever `data/planner.db` holds (2.0 never writes it).
-4. To return to 2.0: stop 1.x, `docker compose up -d` in `v2/`.
+1. Get the 1.x code from the tag. It has its original root layout there (`backend/`, `frontend/`, root
+   `Dockerfile` and `docker-compose.yml`). Either a worktree next to the checkout:
+   `cd /opt/sf-planner && git worktree add ../sf-planner-1x v1-final`,
+   or a fresh clone at the tag: `git clone --branch v1-final <repo URL> sf-planner-1x`.
+2. Before starting it, edit that checkout's `docker-compose.yml`:
+   - publish the port on loopback only, `"127.0.0.1:8042:8000"`, so the host nginx stays the only way in —
+     never on all interfaces;
+   - point the data volume at the existing 1.x data, `/opt/sf-planner/data:/app/data` (a new worktree or
+     clone has an empty `./data`).
+3. Stop 2.0: `cd /opt/sf-planner/v2 && docker compose stop` (frees :8042).
+4. Build and start 1.x: `cd /opt/sf-planner-1x && docker compose up -d --build` (container `ficsit-planner`).
+5. Check `https://sfplanner.kenningfamily.org/health`. 1.x data is whatever `data/planner.db` holds (2.0 never writes it).
+6. To return to 2.0: `docker compose down` in the 1.x checkout, `docker compose up -d` in `v2/`; remove the
+   worktree with `git worktree remove ../sf-planner-1x` when done.
 
 ## Access, DNS and TLS (2026-11-02)
 
