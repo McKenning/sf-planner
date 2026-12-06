@@ -8,9 +8,11 @@ from pathlib import Path
 import pytest
 from jinja2 import Environment, FileSystemLoader
 
-REPO = Path(__file__).resolve().parents[2]
+# v2/ is found from this file, not from the repo root: v2/tools/test312.sh copies v2/ to /app
+# and puts scripts/ and docs/work-orders/ beside it (as it does for legacy/backend).
+V2 = Path(__file__).resolve().parents[1]
+REPO = V2.parent
 CALVER = REPO / "scripts" / "calver.sh"
-V2 = REPO / "v2"
 
 needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git not installed")
 
