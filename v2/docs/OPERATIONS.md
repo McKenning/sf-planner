@@ -19,7 +19,7 @@ deploy), browser checks `~/pw-venv/bin/python tests/browser_check*.py` against a
 (dev only): `cd v2/tools/vendor && npm ci && npm run build`. Regenerate game data after a game update:
 `v2/.venv/bin/python v2/tools/build_gamedata.py` and review the diff.
 
-> Host moved docker02 -> docker04 (192.168.23.96) on 2026-11-29 when docker02 was retired. The SSH alias `sf-deploy` (old name `docker02-deploy` still works) uses the same forced-command key. The 1.x rollback image `sf-planner-ficsit-planner` was not carried over: rebuild 1.x from `legacy/` if ever needed.
+> Host moved docker02 -> docker04 (192.168.23.96) on 2026-11-29 when docker02 was retired. The SSH alias `sf-deploy` (old name `docker02-deploy` still works) uses the same forced-command key. The 1.x rollback image `sf-planner-ficsit-planner` was not carried over: rebuild 1.x from tag `v1-final` if ever needed (`legacy/` was removed on 2026-12-06).
 
 ## Deploy to docker04 (container `sf-planner-v2`, host port 8042 since the cutover)
 
