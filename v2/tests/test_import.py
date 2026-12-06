@@ -76,6 +76,43 @@ def test_sloops_from_boost():
     assert lines[0]["outputs"][c("Iron Plate")] == pytest.approx(20 * 2.5 * 2)  # clock x sloop
 
 
+def _post_group(body_text: str):
+    """POST a raw JSON body to /api/import/group without a network client (no httpx in the image)."""
+    import asyncio
+    from fastapi import HTTPException
+    from starlette.requests import Request
+    from app import import_routes
+
+    async def receive():
+        return {"type": "http.request", "body": body_text.encode(), "more_body": False}
+
+    req = Request({"type": "http", "method": "POST", "path": "/api/import/group", "headers": []}, receive)
+    try:
+        return 200, asyncio.run(import_routes.group(req))
+    except HTTPException as e:
+        return e.status_code, e.detail
+
+
+@pytest.mark.parametrize("key,raw", [("clock", '"fast"'), ("clock", "Infinity"), ("clock", "NaN"), ("clock", "9"),
+                                     ("clock", "0"), ("boost", '"x"'), ("boost", "Infinity"), ("boost", "3")])
+def test_import_rejects_bad_clock_and_boost(key, raw):
+    p = synthetic()
+    p["buildings"][1][key] = "__BAD__"
+    status, detail = _post_group(json.dumps({"payload": p}).replace('"__BAD__"', raw))
+    assert status == 400
+    assert "m1" in detail and key in detail
+
+
+def test_import_accepts_normal_and_float32_values():
+    p = synthetic()
+    p["buildings"][0].update(clock=0.009999999776482582, boost=1.0)   # 1 % as the save stores it
+    p["buildings"][1].update(clock=2.5, boost=2.0)
+    p["buildings"][2].update(clock=1.0, boost=1.75)
+    del p["buildings"][3]["clock"], p["buildings"][3]["boost"]          # optional keys
+    status, _ = _post_group(json.dumps({"payload": p}))
+    assert status == 200
+
+
 @pytest.fixture
 def conn(tmp_path):
     p = tmp_path / "i.db"
@@ -156,6 +193,8 @@ def mk1(tmp_path_factory):
 def test_mk1_acceptance_hmf_factory(mk1):
     """Connection grouping gives the Rocky Desert HMF factory as one factory (standalone, train station,
     multiple floors, receives materials) with its feeder areas separate, linked by flows."""
+    from app import import_routes
+    import_routes._valid(mk1)                                                 # a real export passes validation
     res = im.build_groups(mk1, "connection")
     B = mk1["buildings"]
     hmf_idx = [i for i, b in enumerate(B) if b.get("recipe") == "Recipe_Alternate_ModularFrameHeavy_C"]
