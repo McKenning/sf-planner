@@ -134,7 +134,7 @@ def health():
     finally:
         conn.close()
     from app import version
-    return {"status": "ok", "version": version.VERSION, "tag": version.TAG, "state": version.STATE,
+    return {"status": "ok", "version": version.VERSION, "ref": version.REF, "tag": version.TAG, "state": version.STATE,
             "game_build": gd.load()["build"]}
 
 

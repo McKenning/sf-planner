@@ -69,6 +69,7 @@ input[type=checkbox] { width:22px; height:22px; min-height:0; vertical-align:mid
 label { min-height:40px; display:inline-flex; align-items:center; gap:6px; }
 summary { display:list-item; padding:8px 0; min-height:40px; }
 nav.side .tools { margin-top:16px; display:flex; flex-direction:column; gap:8px; }
+nav.side .build { margin-top:16px; font-size:.75rem; color:var(--muted); overflow-wrap:anywhere; }
 nav.side .tools button { background:transparent; color:var(--fg); border-color:var(--line); }
 #palette { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-start; justify-content:center; padding-top:12vh; z-index:50; }
 #palette[hidden] { display:none; }
