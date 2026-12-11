@@ -117,7 +117,7 @@ Fresh rewrite for Satisfactory 1.1, built beside 1.x, which it replaced on 2026-
 
 **Operating 2.0** (run, tests, deploy, backup/restore, and how to bring 1.x back from `v1-final` after the cutover): see [`v2/docs/OPERATIONS.md`](v2/docs/OPERATIONS.md). `/health` at https://sfplanner.kenningfamily.org/health reports the build version and commit (see Versioning).
 
-**Repository layout after the cutover:** 2.0 lives in `v2/` and is what runs at https://sfplanner.kenningfamily.org (docker02 nginx terminates TLS and proxies to the container on 127.0.0.1:8042). The old 1.x app lives only at the annotated tag `v1-final` (the last 1.x commit); its `legacy/` copy was removed from the repository on 2026-12-06. Its data stays in the repo-root `data/`. See the operations guide for bringing 1.x back from the tag.
+**Repository layout after the cutover:** 2.0 lives in `v2/` and is what runs at https://sfplanner.kenningfamily.org (docker04 nginx terminates TLS and proxies to the container on 127.0.0.1:8042; it ran on docker02 until 2026-11-29). The old 1.x app lives only at the annotated tag `v1-final` (the last 1.x commit); its `legacy/` copy was removed from the repository on 2026-12-06. Its data stays in the repo-root `data/`. See the operations guide for bringing 1.x back from the tag.
 
 ### Versioning
 
