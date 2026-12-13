@@ -126,8 +126,22 @@ def _recipe_name(cls: str | None) -> str | None:
     return r["name"] if r else cls
 
 
+def _unwritable_data() -> str | None:
+    """The container runs as uid 10001 (CR-01). A data dir or DB it cannot write (e.g. root-owned after a
+    restore or a fresh checkout) still passes a read, but every save fails with 'readonly database'.
+    Report it so /health, and with it the container healthcheck, go red instead."""
+    for p in (db.DATA_DIR, db.DB_PATH):
+        if p.exists() and not os.access(p, os.W_OK):
+            return str(p)
+    return None
+
+
 @app.get("/health")
 def health():
+    bad = _unwritable_data()
+    if bad:
+        return JSONResponse({"status": "error", "detail": f"not writable by uid {os.getuid()}: {bad}"},
+                            status_code=503)
     conn = db.connect()
     try:
         conn.execute("SELECT 1").fetchone()

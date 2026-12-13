@@ -39,12 +39,19 @@ never force-push `main`.
 
 ## Back up and restore the 2.0 database
 
+**Ownership:** the container runs as uid/gid 10001, so `v2/data/` and everything SQLite writes in it
+(`planner2.db`, its `-journal`/`-wal`/`-shm` files, `backups/`) must be writable by 10001. On docker04 the
+directory is `10001:linadmin`, mode `2770` (set on 2026-12-06 with the CR-01 deploy). After any restore, a fresh
+checkout or a copy made as root, run `sudo chown -R 10001:linadmin /opt/sf-planner/v2/data` before starting the
+container. If this is wrong, `/health` answers 503 "not writable by uid 10001" and the container goes unhealthy.
+
 - Backups: `ssh sf-deploy backup` writes a consistent, integrity-checked copy of `planner2.db` to
   `v2/data/backups/` on docker04 (`planner2-YYYYMMDD-HHMMSS.db`). Startup migrations also leave
   `planner2.pre-migration-*.db` beside the DB.
 - Restore (needs a shell on docker04 — the forced-command key has no restore verb; ask the overseer):
   stop the container (`docker compose stop` in `/opt/sf-planner/v2`), copy the chosen backup over
-  `/opt/sf-planner/v2/data/planner2.db`, remove any `planner2.db-wal`/`-shm`, start it, then check `/health`.
+  `/opt/sf-planner/v2/data/planner2.db`, remove any `planner2.db-wal`/`-shm`, run the `chown` above, start it,
+  then check `/health`.
 - Start from scratch: stop, move `planner2.db` aside, start — it re-imports 1.x from the read-only mount of
   1.x's data directory and re-runs migrations. Save-imported factories are not re-created that way
   (re-import the save on the Import page).
